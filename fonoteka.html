@@ -1,0 +1,379 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Фонотека — Марбрик</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, #4a1d6e 0%, transparent 40%),
+        radial-gradient(circle at 80% 30%, #6b2fa0 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, #3b1054 0%, transparent 50%),
+        linear-gradient(160deg, #1c0526 0%, #2e0a45 100%);
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px;
+      color: #f0e6ff;
+    }
+
+    .site-title {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-shadow: 0 0 15px rgba(180, 100, 255, 0.6);
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(30, 8, 48, 0.75);
+      border: 1px solid rgba(190, 120, 255, 0.35);
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      padding: 32px 28px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #f0e6ff;
+      text-decoration: none;
+      background: rgba(140, 70, 200, 0.25);
+      border: 1px solid rgba(190, 120, 255, 0.25);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .back-link:hover {
+      background: rgba(170, 100, 235, 0.45);
+      box-shadow: 0 0 12px rgba(180, 100, 255, 0.4);
+    }
+
+    .panel-heading {
+      text-align: center;
+      font-size: 1.35rem;
+      margin-bottom: 22px;
+      color: #e6ccff;
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .track-card {
+      display: flex;
+      align-items: stretch;
+      min-height: 110px;
+      background: linear-gradient(145deg, rgba(106, 47, 160, 0.35), rgba(45, 14, 72, 0.7));
+      border: 1px solid rgba(190, 120, 255, 0.28);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .track-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(120, 60, 200, 0.25);
+    }
+    .track-card.playing {
+      border-color: rgba(220, 170, 255, 0.85);
+      box-shadow: 0 0 18px rgba(180, 110, 255, 0.55), 0 0 40px rgba(140, 70, 220, 0.25);
+      background: linear-gradient(145deg, rgba(140, 70, 200, 0.45), rgba(60, 20, 95, 0.75));
+    }
+
+    .track-cover {
+      width: 110px;
+      min-width: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      background: linear-gradient(135deg, rgba(90, 35, 140, 0.9), rgba(50, 15, 80, 0.9));
+      border-right: 1px solid rgba(190, 120, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .track-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      position: absolute;
+      inset: 0;
+    }
+    .track-cover .cover-emoji {
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+    }
+    /* градиентный переход от обложки вправо */
+    .track-cover::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 28px;
+      background: linear-gradient(to right, rgba(50, 15, 80, 0.0), rgba(45, 14, 72, 0.55));
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .track-body {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(90deg, rgba(70, 25, 110, 0.25) 0%, rgba(30, 8, 48, 0.0) 40%);
+    }
+    .track-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #f3eaff;
+      margin-bottom: 4px;
+      line-height: 1.25;
+      word-wrap: break-word;
+    }
+    .track-author {
+      font-size: 0.92rem;
+      color: #d6c2ef;
+      margin-bottom: 6px;
+    }
+    .track-desc {
+      font-size: 0.8rem;
+      color: #c9b3e3;
+      margin-bottom: 8px;
+      line-height: 1.35;
+      opacity: 0.95;
+    }
+    .track-date {
+      font-size: 0.78rem;
+      color: #b694e0;
+      margin-top: auto;
+      letter-spacing: 0.2px;
+    }
+
+    .track-actions {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 16px 14px 10px;
+      min-width: 120px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(190, 120, 255, 0.35);
+      background: rgba(140, 70, 200, 0.28);
+      color: #f0e6ff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: rgba(170, 100, 235, 0.5);
+      box-shadow: 0 0 10px rgba(180, 100, 255, 0.35);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-play.playing {
+      background: rgba(200, 120, 255, 0.55);
+      border-color: rgba(230, 180, 255, 0.7);
+      box-shadow: 0 0 10px rgba(200, 140, 255, 0.4);
+    }
+    .btn-download {
+      background: rgba(90, 40, 150, 0.25);
+    }
+
+    .empty-note {
+      color: #b694e0;
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 24px 0;
+    }
+
+    @media (max-width: 680px) {
+      .track-card { flex-wrap: wrap; }
+      .track-cover { width: 96px; min-width: 96px; min-height: 96px; }
+      .track-actions {
+        flex-direction: row;
+        width: 100%;
+        min-width: 0;
+        padding: 0 14px 14px 14px;
+        justify-content: flex-start;
+      }
+      .btn { flex: 1; }
+    }
+    @media (max-width: 480px) {
+      .site-title { font-size: 1.5rem; }
+      .panel { padding: 24px 16px; }
+      .track-cover { width: 84px; min-width: 84px; font-size: 2.2rem; }
+      .track-title { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="site-title">Фонотека</h1>
+
+  <div class="panel">
+    <a class="back-link" href="index.html">← На главную</a>
+    <h2 class="panel-heading">Музыка и треки</h2>
+    <div class="track-list" id="trackList">
+      <p class="empty-note">Загрузка треков...</p>
+    </div>
+  </div>
+
+  <script>
+    const listEl = document.getElementById('trackList');
+    let tracks = [];
+    let currentIndex = -1;
+    const audio = new Audio();
+    audio.preload = 'metadata';
+
+    function isImageValue(val) {
+      if (!val) return false;
+      return /^(https?:|data:|blob:)/.test(val)
+        || /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(val)
+        || val.indexOf('/') !== -1;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function coverMarkup(cover, title) {
+      if (cover && isImageValue(cover)) {
+        const safe = escapeHtml(cover);
+        const alt = escapeHtml(title || 'Обложка');
+        return `<div class="track-cover"><img src="${safe}" alt="${alt}" loading="lazy"></div>`;
+      }
+      const emoji = (cover && String(cover).trim()) ? escapeHtml(cover) : '🎵';
+      return `<div class="track-cover"><span class="cover-emoji">${emoji}</span></div>`;
+    }
+
+    function renderTracks(items) {
+      tracks = items || [];
+      if (!tracks.length) {
+        listEl.innerHTML = '<p class="empty-note">Пока здесь нет треков.</p>';
+        return;
+      }
+      listEl.innerHTML = tracks.map((t, i) => {
+        const title = escapeHtml(t.title || 'Без названия');
+        const author = escapeHtml(t.author || 'Неизвестный автор');
+        const date = escapeHtml(t.date || '');
+        const desc = t.description ? `<div class="track-desc">${escapeHtml(t.description)}</div>` : '';
+        const src = escapeHtml(t.src || '');
+        return `
+          <div class="track-card" data-index="${i}">
+            ${coverMarkup(t.cover, t.title)}
+            <div class="track-body">
+              <div class="track-title">${title}</div>
+              <div class="track-author">${author}</div>
+              ${desc}
+              <div class="track-date">${date}</div>
+            </div>
+            <div class="track-actions">
+              <button class="btn btn-play" type="button" data-action="play" data-index="${i}" aria-label="Воспроизвести ${title}">
+                <span class="btn-icon">▶</span><span class="btn-text">Play</span>
+              </button>
+              <a class="btn btn-download" href="${src}" download data-action="download" aria-label="Скачать ${title}">
+                <span class="btn-icon">↓</span><span class="btn-text">Download</span>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setCardState(index, playing) {
+      const cards = listEl.querySelectorAll('.track-card');
+      cards.forEach((card) => {
+        const i = Number(card.dataset.index);
+        const btn = card.querySelector('.btn-play');
+        const isCurrent = i === index;
+        card.classList.toggle('playing', isCurrent && playing);
+        if (btn) {
+          btn.classList.toggle('playing', isCurrent && playing);
+          btn.querySelector('.btn-icon').textContent = (isCurrent && playing) ? '❚❚' : '▶';
+          btn.querySelector('.btn-text').textContent = (isCurrent && playing) ? 'Pause' : 'Play';
+        }
+      });
+    }
+
+    function playTrack(index) {
+      const track = tracks[index];
+      if (!track || !track.src) return;
+
+      if (currentIndex === index) {
+        if (audio.paused) {
+          audio.play().catch(() => {});
+        } else {
+          audio.pause();
+        }
+        return;
+      }
+
+      currentIndex = index;
+      audio.src = track.src;
+      audio.play().catch(() => {
+        setCardState(currentIndex, false);
+      });
+    }
+
+    audio.addEventListener('play', () => setCardState(currentIndex, true));
+    audio.addEventListener('pause', () => setCardState(currentIndex, false));
+    audio.addEventListener('ended', () => {
+      setCardState(currentIndex, false);
+    });
+
+    listEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="play"]');
+      if (!btn) return;
+      e.preventDefault();
+      const index = Number(btn.dataset.index);
+      if (Number.isNaN(index)) return;
+      playTrack(index);
+    });
+
+    fetch('libs/music.json')
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(data => renderTracks(Array.isArray(data) ? data : (data.tracks || [])))
+      .catch(() => {
+        listEl.innerHTML = '<p class="empty-note">Не удалось загрузить список треков. Проверьте файл libs/music.json.</p>';
+      });
+  </script>
+
+</body>
+</html>
