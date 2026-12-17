@@ -1,18 +1,10 @@
 ﻿[
   {
-    "title": "Пример трека",
-    "author": "Марбрик",
-    "date": "2026",
+    "title": "Одобрите, Господин Джинн!",
+    "author": "Trap Chick/Марбрик",
+    "date": "17.12.2026",
     "src": "libs/music/Approve please, Genie!.mp3",
-    "cover": "🎵",
+    "cover": "/libs/music/Approve please, Genie!.png",
     "description": "Короткое описание песни. Замени этот файл на свой трек."
-  },
-  {
-    "title": "Вторая композиция",
-    "author": "Неизвестный автор",
-    "date": "2025",
-    "src": "libs/music/track2.mp3",
-    "cover": "💿",
-    "description": "Ещё один пример. Поле cover можно заменить на путь к картинке."
   }
 ]
