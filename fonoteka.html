@@ -303,7 +303,7 @@
             </div>
             <div class="track-actions">
               <button class="btn btn-play" type="button" data-action="play" data-index="${i}" aria-label="Воспроизвести ${title}">
-                <span class="btn-icon">▶</span><span class="btn-text">Слушать</span>
+                <span class="btn-icon">▶</span><span class="btn-text"> </span>
               </button>
               <a class="btn btn-download" href="${src}" download data-action="download" aria-label="Скачать ${title}">
                 <span class="btn-icon">↓</span><span class="btn-text">Скачать</span>
@@ -324,7 +324,7 @@
         if (btn) {
           btn.classList.toggle('playing', isCurrent && playing);
           btn.querySelector('.btn-icon').textContent = (isCurrent && playing) ? '❚❚' : '▶';
-          btn.querySelector('.btn-text').textContent = (isCurrent && playing) ? 'Пауза' : 'Продолжить';
+          btn.querySelector('.btn-text').textContent = (isCurrent && playing) ? '' : '';
         }
       });
     }
